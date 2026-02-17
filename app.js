@@ -3,6 +3,8 @@ const STORAGE_KEY = 'galileo_reperibilita_v1';
 const today = new Date();
 const tomorrow = new Date(today);
 tomorrow.setDate(today.getDate() + 1);
+const dayAfterTomorrow = new Date(today);
+dayAfterTomorrow.setDate(today.getDate() + 2);
 
 const formatDateToInput = (d) => d.toISOString().split('T')[0];
 const toItalianDate = (date) =>
@@ -11,39 +13,18 @@ const toItalianDate = (date) =>
   );
 
 const demoShifts = [
-  {
-    id: crypto.randomUUID(),
-    name: 'Dr.ssa Anna Verdi',
-    role: 'Medico',
-    department: 'Pronto Soccorso',
-    function: 'Guardia diurna',
-    date: formatDateToInput(today),
-    timeRange: '08:00 - 20:00',
-    phone: '+39 333 1234567',
-    email: 'anna.verdi@ospedale.it',
-  },
-  {
-    id: crypto.randomUUID(),
-    name: 'Marco Bianchi',
-    role: 'Infermiere',
-    department: 'Cardiologia',
-    function: 'Supporto emergenze',
-    date: formatDateToInput(today),
-    timeRange: '14:00 - 22:00',
-    phone: '+39 334 6543210',
-    email: 'marco.bianchi@ospedale.it',
-  },
-  {
-    id: crypto.randomUUID(),
-    name: 'Dr. Luca Neri',
-    role: 'Medico',
-    department: 'Terapia Intensiva',
-    function: 'Reperibilità notturna',
-    date: formatDateToInput(tomorrow),
-    timeRange: '20:00 - 08:00',
-    phone: '+39 345 7654321',
-    email: 'luca.neri@ospedale.it',
-  },
+  { id: crypto.randomUUID(), name: 'Dr.ssa Anna Verdi', role: 'Medico', department: 'Pronto Soccorso', function: 'Guardia diurna', date: formatDateToInput(today), timeRange: '08:00 - 14:00', phone: '+39 333 1234567', email: 'anna.verdi@ospedale.it' },
+  { id: crypto.randomUUID(), name: 'Marco Bianchi', role: 'Infermiere', department: 'Cardiologia', function: 'Supporto emergenze', date: formatDateToInput(today), timeRange: '14:00 - 22:00', phone: '+39 334 6543210', email: 'marco.bianchi@ospedale.it' },
+  { id: crypto.randomUUID(), name: 'Dr. Luca Neri', role: 'Medico', department: 'Terapia Intensiva', function: 'Reperibilità notturna', date: formatDateToInput(today), timeRange: '20:00 - 08:00', phone: '+39 345 7654321', email: 'luca.neri@ospedale.it' },
+  { id: crypto.randomUUID(), name: 'Elisa Romano', role: 'Infermiere', department: 'Pediatria', function: 'Reperibilità pediatrica', date: formatDateToInput(today), timeRange: '08:00 - 16:00', phone: '+39 346 7711223', email: 'elisa.romano@ospedale.it' },
+  { id: crypto.randomUUID(), name: 'Dr. Paolo Ferri', role: 'Medico', department: 'Neurologia', function: 'Consulenza stroke', date: formatDateToInput(today), timeRange: '08:00 - 20:00', phone: '+39 347 9988771', email: 'paolo.ferri@ospedale.it' },
+  { id: crypto.randomUUID(), name: 'Irene Sala', role: 'Infermiere', department: 'Ortopedia', function: 'Reperibilità traumi', date: formatDateToInput(today), timeRange: '16:00 - 00:00', phone: '+39 348 1122334', email: 'irene.sala@ospedale.it' },
+  { id: crypto.randomUUID(), name: 'Dr.ssa Giulia Rinaldi', role: 'Medico', department: 'Oncologia', function: 'Gestione urgenze oncologiche', date: formatDateToInput(tomorrow), timeRange: '08:00 - 18:00', phone: '+39 349 2233445', email: 'giulia.rinaldi@ospedale.it' },
+  { id: crypto.randomUUID(), name: 'Francesco De Luca', role: 'Infermiere', department: 'Dialisi', function: 'Supporto sedute urgenti', date: formatDateToInput(tomorrow), timeRange: '07:00 - 15:00', phone: '+39 350 3344556', email: 'francesco.deluca@ospedale.it' },
+  { id: crypto.randomUUID(), name: 'Dr. Roberto Nanni', role: 'Medico', department: 'Anestesia', function: 'Copertura sala operatoria', date: formatDateToInput(tomorrow), timeRange: '12:00 - 22:00', phone: '+39 351 4455667', email: 'roberto.nanni@ospedale.it' },
+  { id: crypto.randomUUID(), name: 'Chiara Moretti', role: 'Infermiere', department: 'Ginecologia', function: 'Assistenza urgenze ostetriche', date: formatDateToInput(tomorrow), timeRange: '20:00 - 08:00', phone: '+39 352 5566778', email: 'chiara.moretti@ospedale.it' },
+  { id: crypto.randomUUID(), name: 'Dr. Matteo Serra', role: 'Medico', department: 'Malattie Infettive', function: 'Reperibilità isolamento', date: formatDateToInput(dayAfterTomorrow), timeRange: '08:00 - 16:00', phone: '+39 353 6677889', email: 'matteo.serra@ospedale.it' },
+  { id: crypto.randomUUID(), name: 'Sara Conti', role: 'Infermiere', department: 'Radiologia', function: 'Supporto TAC urgente', date: formatDateToInput(dayAfterTomorrow), timeRange: '16:00 - 00:00', phone: '+39 354 7788990', email: 'sara.conti@ospedale.it' },
 ];
 
 function loadShifts() {
@@ -55,7 +36,7 @@ function loadShifts() {
 
   try {
     const parsed = JSON.parse(cached);
-    if (Array.isArray(parsed) && parsed.length > 0) {
+    if (Array.isArray(parsed) && parsed.length >= 12) {
       return parsed;
     }
   } catch (_error) {
@@ -82,7 +63,7 @@ function initGestionePage() {
   const heroStats = document.getElementById('heroStats');
   const gridHeader = document.getElementById('gridHeader');
 
-  gridHeader.innerHTML = ['Nominativo', 'Ruolo', 'Reparto', 'Funzione', 'Fascia', 'Telefono', 'Email']
+  gridHeader.innerHTML = ['Nominativo', 'Ruolo', 'Reparto', 'Funzione', 'Fascia', 'Telefono', 'Email', 'Azioni']
     .map((h) => `<div class="cell">${h}</div>`)
     .join('');
 
@@ -140,8 +121,38 @@ function initGestionePage() {
         <div class="cell">${shift.timeRange}</div>
         <div class="cell"><a href="tel:${shift.phone}">${shift.phone}</a></div>
         <div class="cell"><a href="mailto:${shift.email}">${shift.email}</a></div>
+        <div class="cell actions-cell">
+          <a class="chip action-link" href="inserimento.html?editId=${encodeURIComponent(shift.id)}">Seleziona e modifica reperibilità</a>
+          <button type="button" class="chip btn-delete" data-id="${shift.id}">Cancella</button>
+        </div>
       `;
       shiftGrid.appendChild(row);
+    });
+
+    shiftGrid.querySelectorAll('.btn-delete').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const target = shifts.find((s) => s.id === id);
+        if (!target) {
+          return;
+        }
+
+        const confirmed = window.confirm(
+          `Confermi la cancellazione della reperibilità di ${target.name} (${target.department}, ${target.date} ${target.timeRange})?`,
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        const index = shifts.findIndex((s) => s.id === id);
+        if (index >= 0) {
+          shifts.splice(index, 1);
+          saveShifts(shifts);
+          updateDepartmentFilter();
+          renderGrid();
+        }
+      });
     });
 
     renderStats();
@@ -253,7 +264,11 @@ function initInserimentoPage() {
   const preselectedId = new URLSearchParams(window.location.search).get('editId');
   if (preselectedId) {
     const preselected = shifts.find((s) => s.id === preselectedId);
-    if (preselected) populateForm(preselected);
+    if (preselected) {
+      populateForm(preselected);
+    } else {
+      resetForm();
+    }
   } else {
     resetForm();
   }

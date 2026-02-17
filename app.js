@@ -1,3 +1,5 @@
+const STORAGE_KEY = 'galileo_reperibilita_v1';
+
 const today = new Date();
 const tomorrow = new Date(today);
 tomorrow.setDate(today.getDate() + 1);
@@ -42,150 +44,227 @@ const demoShifts = [
     phone: '+39 345 7654321',
     email: 'luca.neri@ospedale.it',
   },
-  {
-    id: crypto.randomUUID(),
-    name: 'Elisa Romano',
-    role: 'Infermiere',
-    department: 'Pediatria',
-    function: 'Reperibilità weekend',
-    date: formatDateToInput(tomorrow),
-    timeRange: '08:00 - 14:00',
-    phone: '+39 346 7711223',
-    email: 'elisa.romano@ospedale.it',
-  },
 ];
 
-const shifts = [...demoShifts];
-
-const dateFilter = document.getElementById('dateFilter');
-const roleFilter = document.getElementById('roleFilter');
-const departmentFilter = document.getElementById('departmentFilter');
-const shiftList = document.getElementById('shiftList');
-const resultInfo = document.getElementById('resultInfo');
-const cardTemplate = document.getElementById('shiftCardTemplate');
-const heroStats = document.getElementById('heroStats');
-
-function updateDepartmentFilter() {
-  const current = departmentFilter.value;
-  const departments = [...new Set(shifts.map((x) => x.department))].sort((a, b) => a.localeCompare(b));
-
-  departmentFilter.innerHTML = '<option value="all">Tutti i reparti</option>';
-  departments.forEach((dep) => {
-    const opt = document.createElement('option');
-    opt.value = dep;
-    opt.textContent = dep;
-    departmentFilter.appendChild(opt);
-  });
-
-  if (departments.includes(current)) {
-    departmentFilter.value = current;
+function loadShifts() {
+  const cached = localStorage.getItem(STORAGE_KEY);
+  if (!cached) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(demoShifts));
+    return [...demoShifts];
   }
+
+  try {
+    const parsed = JSON.parse(cached);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  } catch (_error) {
+    // fallback handled below
+  }
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(demoShifts));
+  return [...demoShifts];
 }
 
-function renderStats() {
-  const currentDate = dateFilter.value;
-  const forCurrentDate = shifts.filter((s) => s.date === currentDate);
-  const medici = forCurrentDate.filter((s) => s.role === 'Medico').length;
-  const infermieri = forCurrentDate.filter((s) => s.role === 'Infermiere').length;
-
-  heroStats.innerHTML = `
-    <div class="stat"><span>Data selezionata</span><strong>${toItalianDate(currentDate)}</strong></div>
-    <div class="stat"><span>Medici reperibili</span><strong>${medici}</strong></div>
-    <div class="stat"><span>Infermieri reperibili</span><strong>${infermieri}</strong></div>
-  `;
+function saveShifts(shifts) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
 }
 
-function getFilteredShifts() {
-  return shifts
-    .filter((s) => s.date === dateFilter.value)
-    .filter((s) => (roleFilter.value === 'all' ? true : s.role === roleFilter.value))
-    .filter((s) => (departmentFilter.value === 'all' ? true : s.department === departmentFilter.value))
-    .sort((a, b) => a.timeRange.localeCompare(b.timeRange));
-}
+const page = document.body.dataset.page;
 
-function renderShifts() {
-  shiftList.innerHTML = '';
-  const filtered = getFilteredShifts();
+function initGestionePage() {
+  const shifts = loadShifts();
+  const dateFilter = document.getElementById('dateFilter');
+  const roleFilter = document.getElementById('roleFilter');
+  const departmentFilter = document.getElementById('departmentFilter');
+  const shiftGrid = document.getElementById('shiftGrid');
+  const resultInfo = document.getElementById('resultInfo');
+  const heroStats = document.getElementById('heroStats');
+  const gridHeader = document.getElementById('gridHeader');
 
-  resultInfo.textContent =
-    filtered.length > 0
-      ? `${filtered.length} reperibilità trovate per ${toItalianDate(dateFilter.value)}.`
-      : `Nessuna reperibilità trovata per ${toItalianDate(dateFilter.value)}.`;
+  gridHeader.innerHTML = ['Nominativo', 'Ruolo', 'Reparto', 'Funzione', 'Fascia', 'Telefono', 'Email']
+    .map((h) => `<div class="cell">${h}</div>`)
+    .join('');
 
-  filtered.forEach((shift) => {
-    const clone = cardTemplate.content.cloneNode(true);
-    clone.querySelector('.badge-role').textContent = shift.role;
-    clone.querySelector('.time-range').textContent = shift.timeRange;
-    clone.querySelector('.name').textContent = shift.name;
-    clone.querySelector('.department').textContent = `Reparto: ${shift.department}`;
-    clone.querySelector('.function').textContent = `Funzione: ${shift.function}`;
-    const phone = clone.querySelector('.phone');
-    phone.textContent = shift.phone;
-    phone.href = `tel:${shift.phone}`;
-    const email = clone.querySelector('.email');
-    email.textContent = shift.email;
-    email.href = `mailto:${shift.email}`;
-    clone.querySelector('.date').textContent = toItalianDate(shift.date);
-    shiftList.appendChild(clone);
+  const updateDepartmentFilter = () => {
+    const current = departmentFilter.value;
+    const departments = [...new Set(shifts.map((x) => x.department))].sort((a, b) => a.localeCompare(b));
+    departmentFilter.innerHTML = '<option value="all">Tutti i reparti</option>';
+    departments.forEach((dep) => {
+      const opt = document.createElement('option');
+      opt.value = dep;
+      opt.textContent = dep;
+      departmentFilter.appendChild(opt);
+    });
+    if (departments.includes(current)) {
+      departmentFilter.value = current;
+    }
+  };
+
+  const getFiltered = () =>
+    shifts
+      .filter((s) => s.date === dateFilter.value)
+      .filter((s) => (roleFilter.value === 'all' ? true : s.role === roleFilter.value))
+      .filter((s) => (departmentFilter.value === 'all' ? true : s.department === departmentFilter.value))
+      .sort((a, b) => a.timeRange.localeCompare(b.timeRange));
+
+  const renderStats = () => {
+    const currentDate = dateFilter.value;
+    const forCurrentDate = shifts.filter((s) => s.date === currentDate);
+    const medici = forCurrentDate.filter((s) => s.role === 'Medico').length;
+    const infermieri = forCurrentDate.filter((s) => s.role === 'Infermiere').length;
+
+    heroStats.innerHTML = `
+      <div class="stat"><span>Data selezionata</span><strong>${toItalianDate(currentDate)}</strong></div>
+      <div class="stat"><span>Medici reperibili</span><strong>${medici}</strong></div>
+      <div class="stat"><span>Infermieri reperibili</span><strong>${infermieri}</strong></div>
+    `;
+  };
+
+  const renderGrid = () => {
+    const filtered = getFiltered();
+    resultInfo.textContent =
+      filtered.length > 0
+        ? `${filtered.length} reperibilità trovate per ${toItalianDate(dateFilter.value)}.`
+        : `Nessuna reperibilità trovata per ${toItalianDate(dateFilter.value)}.`;
+
+    shiftGrid.innerHTML = '';
+    filtered.forEach((shift) => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = `
+        <div class="cell"><strong>${shift.name}</strong><br><small>${toItalianDate(shift.date)}</small></div>
+        <div class="cell">${shift.role}</div>
+        <div class="cell">${shift.department}</div>
+        <div class="cell">${shift.function}</div>
+        <div class="cell">${shift.timeRange}</div>
+        <div class="cell"><a href="tel:${shift.phone}">${shift.phone}</a></div>
+        <div class="cell"><a href="mailto:${shift.email}">${shift.email}</a></div>
+      `;
+      shiftGrid.appendChild(row);
+    });
+
+    renderStats();
+  };
+
+  document.getElementById('btnOggi').addEventListener('click', () => {
+    dateFilter.value = formatDateToInput(today);
+    renderGrid();
+  });
+  document.getElementById('btnDomani').addEventListener('click', () => {
+    dateFilter.value = formatDateToInput(tomorrow);
+    renderGrid();
   });
 
-  renderStats();
-}
-
-function addShift(form, source) {
-  const formData = new FormData(form);
-  shifts.push({
-    id: crypto.randomUUID(),
-    name: formData.get('name').toString().trim(),
-    role: formData.get('role').toString(),
-    department: formData.get('department').toString().trim(),
-    function: formData.get('function').toString().trim(),
-    date: formData.get('date').toString(),
-    timeRange: formData.get('timeRange').toString().trim(),
-    phone: formData.get('phone').toString().trim(),
-    email: formData.get('email').toString().trim(),
-    source,
+  dateFilter.value = formatDateToInput(today);
+  ['change', 'input'].forEach((evt) => {
+    dateFilter.addEventListener(evt, renderGrid);
+    roleFilter.addEventListener(evt, renderGrid);
+    departmentFilter.addEventListener(evt, renderGrid);
   });
 
   updateDepartmentFilter();
-  renderShifts();
+  renderGrid();
 }
 
-document.getElementById('btnOggi').addEventListener('click', () => {
-  dateFilter.value = formatDateToInput(today);
-  renderShifts();
-});
+function initInserimentoPage() {
+  const shifts = loadShifts();
+  const form = document.getElementById('masterForm');
+  const editList = document.getElementById('editList');
+  const editInfo = document.getElementById('editInfo');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
 
-document.getElementById('btnDomani').addEventListener('click', () => {
-  dateFilter.value = formatDateToInput(tomorrow);
-  renderShifts();
-});
+  const resetForm = () => {
+    form.reset();
+    form.elements.id.value = '';
+    form.elements.date.value = formatDateToInput(today);
+    editInfo.textContent = 'Compila i campi per creare una nuova reperibilità.';
+  };
 
-dateFilter.value = formatDateToInput(today);
+  const populateForm = (shift) => {
+    form.elements.id.value = shift.id;
+    form.elements.name.value = shift.name;
+    form.elements.role.value = shift.role;
+    form.elements.department.value = shift.department;
+    form.elements.function.value = shift.function;
+    form.elements.date.value = shift.date;
+    form.elements.timeRange.value = shift.timeRange;
+    form.elements.phone.value = shift.phone;
+    form.elements.email.value = shift.email;
+    editInfo.textContent = `Stai modificando: ${shift.name} (${shift.department}, ${shift.date}).`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-['change', 'input'].forEach((evt) => {
-  dateFilter.addEventListener(evt, renderShifts);
-  roleFilter.addEventListener(evt, renderShifts);
-  departmentFilter.addEventListener(evt, renderShifts);
-});
+  const renderList = () => {
+    const ordered = [...shifts].sort((a, b) => `${a.date}${a.timeRange}`.localeCompare(`${b.date}${b.timeRange}`));
+    editList.innerHTML = '';
 
-const masterForm = document.getElementById('masterForm');
-masterForm.elements.date.value = formatDateToInput(today);
-masterForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  addShift(masterForm, 'master');
-  masterForm.reset();
-  masterForm.elements.date.value = formatDateToInput(today);
-});
+    ordered.forEach((shift) => {
+      const item = document.createElement('article');
+      item.className = 'mini-item';
+      item.innerHTML = `
+        <div>
+          <strong>${shift.name}</strong>
+          <p>${toItalianDate(shift.date)} • ${shift.role} • ${shift.department}</p>
+          <p>${shift.function} • ${shift.timeRange}</p>
+        </div>
+        <button type="button" class="chip" data-id="${shift.id}">Modifica</button>
+      `;
+      editList.appendChild(item);
+    });
 
-const selfForm = document.getElementById('selfForm');
-selfForm.elements.date.value = formatDateToInput(today);
-selfForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  addShift(selfForm, 'self');
-  selfForm.reset();
-  selfForm.elements.date.value = formatDateToInput(today);
-});
+    editList.querySelectorAll('button[data-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = shifts.find((s) => s.id === btn.dataset.id);
+        if (target) populateForm(target);
+      });
+    });
+  };
 
-updateDepartmentFilter();
-renderShifts();
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const formData = new FormData(form);
+    const payload = {
+      id: formData.get('id')?.toString() || crypto.randomUUID(),
+      name: formData.get('name').toString().trim(),
+      role: formData.get('role').toString(),
+      department: formData.get('department').toString().trim(),
+      function: formData.get('function').toString().trim(),
+      date: formData.get('date').toString(),
+      timeRange: formData.get('timeRange').toString().trim(),
+      phone: formData.get('phone').toString().trim(),
+      email: formData.get('email').toString().trim(),
+    };
+
+    const existingIndex = shifts.findIndex((x) => x.id === payload.id);
+    if (existingIndex >= 0) {
+      shifts[existingIndex] = payload;
+    } else {
+      shifts.push(payload);
+    }
+
+    saveShifts(shifts);
+    renderList();
+    resetForm();
+  });
+
+  cancelEditBtn.addEventListener('click', resetForm);
+
+  const preselectedId = new URLSearchParams(window.location.search).get('editId');
+  if (preselectedId) {
+    const preselected = shifts.find((s) => s.id === preselectedId);
+    if (preselected) populateForm(preselected);
+  } else {
+    resetForm();
+  }
+
+  renderList();
+}
+
+if (page === 'gestione') {
+  initGestionePage();
+}
+
+if (page === 'inserimento') {
+  initInserimentoPage();
+}

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gestione Reperibilità Sanitaria</title>
+    <title>Piattaforma Reperibilità Sanitaria</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -12,165 +12,41 @@
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body>
+  <body data-page="home">
     <div class="background-glow"></div>
     <main class="layout">
       <header class="hero">
         <div>
-          <h1>Turni di Reperibilità Medici & Infermieri</h1>
+          <h1>Piattaforma Reperibilità Medici & Infermieri</h1>
           <p>
-            Consultazione rapida giornaliera e gestione completa delle reperibilità per
-            reparto con inserimento master e self-service del personale.
+            Gestisci le disponibilità per reparto, consulta i turni giornalieri e aggiorna il
+            personale reperibile con un flusso semplice e veloce.
           </p>
-          <nav class="form-links" aria-label="Navigazione rapida ai form">
-            <a class="chip chip-link" href="#masterPanel">Vai al form Master</a>
-            <a class="chip chip-link" href="#selfPanel">Vai al form Self-Service</a>
-          </nav>
         </div>
-        <div class="hero-stats" id="heroStats"></div>
       </header>
 
-      <section class="panel consultazione">
-        <div class="section-header">
-          <h2>Consultazione Rapida</h2>
-          <div class="quick-actions">
-            <button id="btnOggi" class="chip" type="button">Oggi</button>
-            <button id="btnDomani" class="chip" type="button">Domani</button>
-          </div>
+      <section class="panel">
+        <h2>Accesso rapido</h2>
+        <div class="app-grid">
+          <a class="app-card" href="gestione.html">
+            <h3>Gestione Reperibilità</h3>
+            <p>
+              Consulta l’elenco giornaliero in formato griglia leggibile, applica filtri per data,
+              reparto e ruolo e individua subito i contatti utili.
+            </p>
+            <span>Apri gestione →</span>
+          </a>
+
+          <a class="app-card" href="inserimento.html">
+            <h3>Inserimento rapido reperibilità</h3>
+            <p>
+              Inserisci nuove reperibilità o modifica quelle esistenti da una pagina dedicata per
+              coordinatori e personale sanitario.
+            </p>
+            <span>Apri inserimento →</span>
+          </a>
         </div>
-
-        <div class="filters">
-          <label>
-            Data
-            <input type="date" id="dateFilter" />
-          </label>
-          <label>
-            Reparto
-            <select id="departmentFilter">
-              <option value="all">Tutti i reparti</option>
-            </select>
-          </label>
-          <label>
-            Ruolo
-            <select id="roleFilter">
-              <option value="all">Tutti i ruoli</option>
-              <option value="Medico">Medico</option>
-              <option value="Infermiere">Infermiere</option>
-            </select>
-          </label>
-        </div>
-
-        <div id="resultInfo" class="result-info"></div>
-        <div id="shiftList" class="cards-grid"></div>
-      </section>
-
-      <section class="editor-grid">
-        <article class="panel" id="masterPanel">
-          <h2>Inserimento Master (Desktop / Caposala)</h2>
-          <form id="masterForm" class="form-grid">
-            <label>
-              Nominativo
-              <input name="name" required placeholder="Es: Dr.ssa Anna Verdi" />
-            </label>
-            <label>
-              Ruolo
-              <select name="role" required>
-                <option value="Medico">Medico</option>
-                <option value="Infermiere">Infermiere</option>
-              </select>
-            </label>
-            <label>
-              Reparto
-              <input name="department" required placeholder="Es: Pronto Soccorso" />
-            </label>
-            <label>
-              Funzione
-              <input name="function" required placeholder="Es: Guardia attiva" />
-            </label>
-            <label>
-              Data
-              <input type="date" name="date" required />
-            </label>
-            <label>
-              Fascia oraria
-              <input name="timeRange" required placeholder="Es: 08:00 - 20:00" />
-            </label>
-            <label>
-              Telefono
-              <input name="phone" required placeholder="Es: +39 333 1234567" />
-            </label>
-            <label>
-              Email
-              <input type="email" name="email" required placeholder="nome@ospedale.it" />
-            </label>
-            <button type="submit" class="btn-primary">Aggiungi reperibilità</button>
-          </form>
-        </article>
-
-        <article class="panel" id="selfPanel">
-          <h2>Self-Service Medico / Infermiere</h2>
-          <p class="subtle">
-            Il personale può segnare autonomamente la propria disponibilità in pochi secondi.
-          </p>
-          <form id="selfForm" class="form-grid compact">
-            <label>
-              Io sono
-              <select name="role" required>
-                <option value="Medico">Medico</option>
-                <option value="Infermiere">Infermiere</option>
-              </select>
-            </label>
-            <label>
-              Nome e cognome
-              <input name="name" required placeholder="Es: Luca Neri" />
-            </label>
-            <label>
-              Reparto
-              <input name="department" required placeholder="Es: Terapia Intensiva" />
-            </label>
-            <label>
-              Data reperibilità
-              <input type="date" name="date" required />
-            </label>
-            <label>
-              Fascia oraria
-              <input name="timeRange" required placeholder="Es: 20:00 - 08:00" />
-            </label>
-            <label>
-              Contatto rapido (telefono)
-              <input name="phone" required placeholder="Es: +39 345 7654321" />
-            </label>
-            <label>
-              Email
-              <input type="email" name="email" required placeholder="nome@ospedale.it" />
-            </label>
-            <label>
-              Funzione in turno
-              <input name="function" required placeholder="Es: Reperibilità notturna" />
-            </label>
-            <button type="submit" class="btn-primary">Conferma disponibilità</button>
-          </form>
-        </article>
       </section>
     </main>
-
-    <template id="shiftCardTemplate">
-      <article class="shift-card">
-        <div class="shift-top">
-          <span class="badge-role"></span>
-          <span class="time-range"></span>
-        </div>
-        <h3 class="name"></h3>
-        <p class="department"></p>
-        <p class="function"></p>
-        <ul>
-          <li><strong>Telefono:</strong> <a class="phone" href="#"></a></li>
-          <li><strong>Email:</strong> <a class="email" href="#"></a></li>
-          <li><strong>Data:</strong> <span class="date"></span></li>
-        </ul>
-      </article>
-    </template>
-
-    <script src="app.js"></script>
   </body>
 </html>

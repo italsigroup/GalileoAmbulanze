@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestione Reperibilità</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="gestione">
+    <div class="background-glow"></div>
+    <main class="layout">
+      <header class="hero">
+        <div>
+          <h1>Gestione Reperibilità</h1>
+          <p>Vista operativa per consultazione rapida giornaliera e per data specifica.</p>
+          <nav class="form-links" aria-label="Navigazione principale">
+            <a class="chip chip-link" href="index.html">Home piattaforma</a>
+            <a class="chip chip-link" href="inserimento.html">Inserimento rapido reperibilità</a>
+          </nav>
+        </div>
+        <div class="hero-stats" id="heroStats"></div>
+      </header>
+
+      <section class="panel consultazione">
+        <div class="section-header">
+          <h2>Elenco reperibilità (griglia leggibile)</h2>
+          <div class="quick-actions">
+            <button id="btnOggi" class="chip" type="button">Oggi</button>
+            <button id="btnDomani" class="chip" type="button">Domani</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <label>
+            Data
+            <input type="date" id="dateFilter" />
+          </label>
+          <label>
+            Reparto
+            <select id="departmentFilter">
+              <option value="all">Tutti i reparti</option>
+            </select>
+          </label>
+          <label>
+            Ruolo
+            <select id="roleFilter">
+              <option value="all">Tutti i ruoli</option>
+              <option value="Medico">Medico</option>
+              <option value="Infermiere">Infermiere</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="resultInfo" class="result-info"></div>
+        <div id="gridHeader" class="table-grid table-head" aria-hidden="true"></div>
+        <div id="shiftGrid" class="table-grid" role="table" aria-label="Elenco reperibilità"></div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inserimento rapido reperibilità</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="inserimento">
+    <div class="background-glow"></div>
+    <main class="layout">
+      <header class="hero">
+        <div>
+          <h1>Inserimento rapido reperibilità</h1>
+          <p>Pagina dedicata per creare e modificare le disponibilità del personale.</p>
+          <nav class="form-links" aria-label="Navigazione principale">
+            <a class="chip chip-link" href="index.html">Home piattaforma</a>
+            <a class="chip chip-link" href="gestione.html">Gestione reperibilità</a>
+          </nav>
+        </div>
+      </header>
+
+      <section class="editor-grid">
+        <article class="panel" id="masterPanel">
+          <h2>Inserimento / Modifica (Master)</h2>
+          <p class="subtle" id="editInfo">Compila i campi per creare una nuova reperibilità.</p>
+          <form id="masterForm" class="form-grid">
+            <input type="hidden" name="id" />
+            <label>
+              Nominativo
+              <input name="name" required placeholder="Es: Dr.ssa Anna Verdi" />
+            </label>
+            <label>
+              Ruolo
+              <select name="role" required>
+                <option value="Medico">Medico</option>
+                <option value="Infermiere">Infermiere</option>
+              </select>
+            </label>
+            <label>
+              Reparto
+              <input name="department" required placeholder="Es: Pronto Soccorso" />
+            </label>
+            <label>
+              Funzione
+              <input name="function" required placeholder="Es: Guardia attiva" />
+            </label>
+            <label>
+              Data
+              <input type="date" name="date" required />
+            </label>
+            <label>
+              Fascia oraria
+              <input name="timeRange" required placeholder="Es: 08:00 - 20:00" />
+            </label>
+            <label>
+              Telefono
+              <input name="phone" required placeholder="Es: +39 333 1234567" />
+            </label>
+            <label>
+              Email
+              <input type="email" name="email" required placeholder="nome@ospedale.it" />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Salva reperibilità</button>
+              <button type="button" id="cancelEditBtn" class="chip">Annulla modifica</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="panel" id="selfPanel">
+          <h2>Reperibilità registrate</h2>
+          <p class="subtle">Seleziona “Modifica” per aggiornare una reperibilità esistente.</p>
+          <div id="editList" class="mini-list"></div>
+        </article>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
